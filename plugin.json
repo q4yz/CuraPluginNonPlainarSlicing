@@ -1,0 +1,7 @@
+{
+  "name": "MyPlugin",
+  "author": "Albert",
+  "version": "1.0",
+  "description": "Mein erstes Cura Plugin",
+  "api": 8
+}

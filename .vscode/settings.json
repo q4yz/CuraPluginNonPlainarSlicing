@@ -1,0 +1,19 @@
+{
+    "python.analysis.extraPaths": [
+        "D:\\CuraPluginDev\\Cura-main",
+        "D:\\CuraPluginDev\\Uranium"
+    ],
+    "python.autoComplete.extraPaths": [
+        "D:\\CuraPluginDev\\Cura-main",
+        "D:\\CuraPluginDev\\Uranium"
+    ],
+    "python.testing.unittestArgs": [
+        "-v",
+        "-s",
+        "./tests",
+        "-p",
+        "test*.py"
+    ],
+    "python.testing.pytestEnabled": false,
+    "python.testing.unittestEnabled": true
+}

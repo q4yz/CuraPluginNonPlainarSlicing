@@ -1,0 +1,10 @@
+{
+    "python.analysis.extraPaths": [
+        "D:\\CuraPluginDev\\Cura-main",
+        "D:\\CuraPluginDev\\Uranium"
+    ],
+    "python.autoComplete.extraPaths": [
+        "D:\\CuraPluginDev\\Cura-main",
+        "D:\\CuraPluginDev\\Uranium"
+    ]
+}
