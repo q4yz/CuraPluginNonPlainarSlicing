@@ -1,13 +1,7 @@
-from .MyPluginSettings import MyPluginSettings
+from .SelectionTool import ExampleTool
+from .Settings import Settings
 from .main import MyPlugin
-from UM.Logger import Logger
 
-
-Logger.log("i", "MyPlugin __init__.py loaded")
-
-
-
-# Cura erwartet, dass hier ein Plugin‑Objekt zurückgegeben wird
 def getMetaData():
     return {
         "name": "MyPlugin",
@@ -18,16 +12,14 @@ def getMetaData():
     }
 
 def register(app):
-    # Extension-Instanz erzeugen
     extension_instance = MyPlugin(app)
 
-    # Settings-Appender-Instanz erzeugen
-    settings_instance = MyPluginSettings()
+    settings_instance = Settings()
 
-    # Beide zurückgeben
     return {
         "extension": extension_instance,
-        "setting_definitions_appender": settings_instance
+        "setting_definitions_appender": settings_instance,
+        "tool": ExampleTool()
     }
 
 

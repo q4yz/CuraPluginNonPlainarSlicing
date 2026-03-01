@@ -2,8 +2,8 @@
 import numpy as np
 import trimesh
 
-def helper_create_plane(boundingbox, resolution: float, padding: float = 1.015435) -> trimesh.Trimesh:
-    #TODO padding überflüssig
+def helper_create_plane(boundingbox, resolution: float, padding: float = 1.0) -> trimesh.Trimesh:
+
     """
     Generate a triangular mesh in the XY plane, covering the bounding box
     with added padding to avoid coinciding with any other mesh vertices.
@@ -22,8 +22,8 @@ def helper_create_plane(boundingbox, resolution: float, padding: float = 1.01543
     y_max += padding
 
     # Number of grid points (vertices)
-    x_steps = int((x_max - x_min) * resolution)
-    y_steps = int((y_max - y_min) * resolution)
+    x_steps = int((x_max - x_min ) * resolution)
+    y_steps = int((y_max - y_min ) * resolution)
 
     # Generate grid points in XY
     x = np.linspace(x_min, x_max, x_steps)

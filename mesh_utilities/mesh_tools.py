@@ -128,13 +128,11 @@ class MeshTools:
         y_coords = plain_mesh.vertices[:, 1]
 
         unique_x_coords = np.unique(x_coords)
-        normal = [1, 0, 0]
-        # unique_x_coords = [x + 0.00001 for x in unique_x_coords]
+        normal = np.array([1, 0, 0])
         MeshTools.multi_split(mesh, normal, unique_x_coords, progress_callback)
 
+        normal = np.array([0, 1, 0])
         unique_y_coords = np.unique(y_coords)
-        normal = [0, 1, 0]
-        # unique_y_coords = [y + 0.0001 for y in unique_y_coords]
         MeshTools.multi_split(mesh, normal, unique_y_coords, progress_callback)
 
     @staticmethod

@@ -2,6 +2,7 @@ import numpy as np
 import trimesh
 
 from .smoothing import helper_smooth_plain_mesh
+from .ray_grid_intersects_mesh import ray_grid_intersects_mesh
 
 
 def get_lowest_ray_hits_array(locations: np.ndarray, index_ray: np.ndarray, total_rays: int) -> np.ndarray:
@@ -40,15 +41,16 @@ def helper_transform_plain_slop(plain_mesh: trimesh.Trimesh , mesh: trimesh.Trim
 
 
 def helper_transform_plain_after_top(plain_mesh: trimesh.Trimesh , mesh: trimesh.Trimesh, p: np.ndarray, progress_callback=None):
-    # TODO MULTIDRECTION
-    max_p = p[0]
+
+
 
     plain_vertices = plain_mesh.vertices
 
     ray_origin = np.column_stack(( plain_vertices[:, 0],  plain_vertices[:, 1], np.full(len( plain_vertices), 1000)))
     ray_direction = np.full((len( plain_vertices), 3), (0, 0, -1))
 
-    locations, index_ray, index_tri = mesh.ray.intersects_location(ray_origin, ray_direction)
+    #locations, index_ray, _ = mesh.ray.intersects_location(ray_origin, ray_direction)
+    locations, index_ray, _ = ray_grid_intersects_mesh(mesh, ray_origin, ray_direction, progress_callback)
 
     locations[:,2] = - locations[:,2]
     z_hits = get_lowest_ray_hits_array(locations, index_ray, len(plain_vertices))
@@ -58,14 +60,14 @@ def helper_transform_plain_after_top(plain_mesh: trimesh.Trimesh , mesh: trimesh
 
     plain_mesh.vertices[:, 2] = z_hits
 
-    helper_smooth_plain_mesh(plain_mesh, max_p, progress_callback)
+    helper_smooth_plain_mesh(plain_mesh, p, progress_callback)
 
 
 
 def helper_transform_plain_after_bottom(plain_mesh: trimesh.Trimesh , mesh: trimesh.Trimesh, p: np.ndarray, progress_callback=None):
 
-    #TODO MULTIDRECTION
-    max_p = p[0]
+
+
 
     plain_vertices = plain_mesh.vertices
 
@@ -73,16 +75,18 @@ def helper_transform_plain_after_bottom(plain_mesh: trimesh.Trimesh , mesh: trim
     ray_origin = np.column_stack((plain_vertices[:, 0], plain_vertices[:, 1], np.full(len(plain_vertices), -1000)))
     ray_direction = np.full((len(plain_vertices), 3), (0, 0, 1))
 
-    locations, index_ray, index_tri = mesh.ray.intersects_location(ray_origin, ray_direction)
+    #locations, index_ray, index_tri = mesh.ray.intersects_location(ray_origin, ray_direction)
+    locations, index_ray, _ = ray_grid_intersects_mesh(mesh, ray_origin, ray_direction, progress_callback)
 
     z_hits = get_lowest_ray_hits_array(locations, index_ray, len(plain_vertices))
     z_hits = np.where(np.isinf(z_hits), 10000.0, z_hits)
-    z_hits = np.where(z_hits < 0.1, 0.0, z_hits)
     z_hits -= np.min(z_hits)
+    z_hits = np.where(z_hits < 0.1, 0.0, z_hits)
+
 
     plain_mesh.vertices[:, 2] = z_hits
 
-    helper_smooth_plain_mesh(plain_mesh, max_p, progress_callback)
+    helper_smooth_plain_mesh(plain_mesh, p, progress_callback)
 
 
 

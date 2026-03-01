@@ -8,9 +8,14 @@ class GcodeObject:
     commands = None
     offset = [0,0,0]
 
-    def __init__ (self, file_path):
+    def __init__ (self, file_path: str| list[str]):
+        if isinstance(file_path, str):
+            command_list = GcodeUtils.read_gcode_file_to_dic_list(file_path)
 
-        command_list =  GcodeUtils.read_gcode_file_to_dic_list(file_path)
+        elif isinstance(file_path, list):
+            command_list = GcodeUtils.read_gcode_list_to_dic_list(file_path)
+        else:
+            raise TypeError
         self.commands = GcodeUtils.points_from_commands(command_list)
         self.commands.fill_nan_values()
 
@@ -39,9 +44,13 @@ class GcodeObject:
 
 
 
-    def transform_back_gcode_on_plain(self, plain):
-        GcodeUtils.transform_back_gcode_on_plain(self.commands,  plain)
+    def transform_back_gcode_on_plain(self, plain, matrix):
+        GcodeUtils.transform_back_gcode_on_plain(self.commands,  plain, matrix)
         pass
+
+    def toList(self):
+        return self.commands.get_string_list()
+
 
 
 
@@ -54,27 +63,3 @@ class GcodeObject:
 
 
 
-
-"""
-
-    def command_list_index_of_points, command_list_points = segment_lines(command_list_index_of_points, command_list_points, l)
-
-    def command_list_points = self.z_back_trans(command_list_points, meshobject)
-
-        z_min = np.nanmin(command_list_points[:, 2])
-        print("z min:" + str(z_min))
-        offset[2] =  -z_min +0.35
-
-
-
-
-
-
-    def export(self, path):
-    
-    z_min = np.nanmin(command_list_points[:, 2])
-        print("z min:" + str(z_min))
-        offset[2] =  -z_min +0.35
-
-
-"""

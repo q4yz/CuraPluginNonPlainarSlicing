@@ -43,7 +43,7 @@ class TestCalculateSingleIntersectingFaces(unittest.TestCase):
         # Erwartete Faces
         expected_faces = np.array([
             [0, 3, 2],
-            [0, 2, 3]
+            [1, 2, 3]
         ])
 
         np.testing.assert_array_equal(faces, expected_faces)

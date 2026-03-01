@@ -1,11 +1,6 @@
-#from .gcode_util_interface import GcodeUtilities  GcodeUtilities
-import os
-import subprocess
-import tempfile
-
 import trimesh
 
-from .helper.file_read import helper_read_gcode_file_to_dic_list
+from .helper.file_read import helper_read_gcode_file_to_dic_list, helper_read_gcode_list_to_dic_list
 from .helper.utils import helper_get_points_from_commands
 import numpy as np
 from .commands import Commands
@@ -18,6 +13,10 @@ class GcodeUtils:
         return helper_read_gcode_file_to_dic_list(file_path)
 
     @staticmethod
+    def read_gcode_list_to_dic_list(file_path):
+        return helper_read_gcode_list_to_dic_list(file_path)
+
+    @staticmethod
     def points_from_commands(command_list):
         return helper_get_points_from_commands(command_list)
 
@@ -26,9 +25,6 @@ class GcodeUtils:
         command_list = commands.command_list
         points_list = commands.get_points()
         mask = GcodeUtils.get_g1_command_points(command_list, commands.get_command_index())
-
-
-
 
         command_list_points_g1 = points_list[mask]
         bounding_box = GcodeUtils.bounding_box(command_list_points_g1)
@@ -94,7 +90,7 @@ class GcodeUtils:
         old_commands.override(new_commands)
 
     @staticmethod
-    def transform_back_gcode_on_plain(commands, plain: trimesh.Trimesh):
+    def transform_back_gcode_on_plain(commands, plain: trimesh.Trimesh, matrix = np.eye(4)):
         print("start - zBackTrans")
 
 
@@ -103,12 +99,14 @@ class GcodeUtils:
         sub_points = points[mask,:3]
 
         plain.apply_scale([1, 1, -1])
-        distort_vertices_on_plain(plain, sub_points)
+        distort_vertices_on_plain(plain, sub_points, matrix)
         plain.apply_scale([1, 1, -1])
 
         points[mask,:3] = sub_points
 
         print("end - zBackTrans")
+
+
 
     @staticmethod
     def export(commands, path):
@@ -130,35 +128,7 @@ class GcodeUtils:
 
         print("end - printTofile")
 
-    @staticmethod
-    def mesh_to_gcode(mesh, settings):
 
-        with tempfile.NamedTemporaryFile(suffix=".stl", delete=False) as temp_stl:
-            mesh.export(temp_stl.name)  # Save mesh as STL
-
-            slic3r_path = os.path.abspath(
-                os.path.join("..", "external_tools", "Slic3r-1.3.0.64bit", "Slic3r-console.exe"))
-
-            print(slic3r_path)
-
-            output_path = temp_stl.name.replace(".stl", ".gcode")
-            subprocess.run([
-                slic3r_path,
-                temp_stl.name,
-                "--output", output_path,
-                "--start-gcode",
-                "SET_GCODE_VARIABLE MACRO=START_PRINT VARIABLE=bed_temp VALUE=50\nSET_GCODE_VARIABLE MACRO=START_PRINT VARIABLE=extruder_temp VALUE=222\nSTART_PRINT",
-                "--end-gcode", "END_PRINT",
-                "--first-layer-bed-temperature", "50",
-                "--filament-diameter", "1.75",
-                "--skirts", "0",
-                "--external-perimeters-first", "1",
-                "--before-layer-gcode", ";LAYER:[layer_num]",
-                "--first-layer-height", " 0.2488"
-            ], creationflags=subprocess.CREATE_NO_WINDOW)
-
-            print(f"Generated G-code: {output_path}")
-            return output_path
 
 
 

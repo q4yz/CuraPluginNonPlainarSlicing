@@ -86,7 +86,7 @@ def cut_mesh_on_z_zero(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
 
     old_v: np.ndarray = mesh.vertices
     old_f: np.ndarray = mesh.faces
-    old_v = np.array(old_v)
+    old_v = np.round(np.array(old_v),6)
 
     #assert not check_for_z_zero(old_v), "Point on Plain"
 
@@ -95,36 +95,39 @@ def cut_mesh_on_z_zero(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
 
     mask_faces_above = np.all(mask_vertices_above_plain[old_f], axis=1)
     mask_faces_below = np.all(mask_vertices_below_plain[old_f], axis=1)
-    mask_faces_above_and_below = np.any(mask_vertices_below_plain[old_f] & mask_vertices_above_plain[old_f], axis=1)
+    mask_faces_point_on_line = np.any(mask_vertices_below_plain[old_f] & mask_vertices_above_plain[old_f], axis=1)
 
     mask_faces_non_intersecting = np.logical_or(mask_faces_above, mask_faces_below)
 
     list_unchanged_faces = old_f[mask_faces_non_intersecting]
-
-    list_single_intersecting_faces = old_f[~mask_faces_non_intersecting & mask_faces_above_and_below]
-    list_double_intersecting_faces = old_f[~mask_faces_non_intersecting & ~mask_faces_above_and_below]
+    list_single_intersecting_faces = old_f[~mask_faces_non_intersecting & mask_faces_point_on_line]
+    list_double_intersecting_faces = old_f[~mask_faces_non_intersecting & ~mask_faces_point_on_line]
 
     # Invert rows with exactly two `True` values
-    mask_single_value = invert_double_true(list_double_intersecting_faces, mask_vertices_above_plain)
+    mask_single_true_value = invert_double_true(list_double_intersecting_faces, mask_vertices_above_plain)
 
     # Rotate each row to move the first True to the beginning
-    list_double_intersecting_faces = bring_true_to_front(mask_single_value, list_double_intersecting_faces)
+    list_double_intersecting_faces = bring_true_to_front(mask_single_true_value, list_double_intersecting_faces)
 
-    list_new_faces = np.full((2 * len( list_single_intersecting_faces) + len(list_double_intersecting_faces) * 3, 3), 0)
 
-    #list_new_vertices = np.full((len( list_single_intersecting_faces) + len(list_double_intersecting_faces) * 2, 3), 0)
-    list_new_vertices = np.vstack([old_v, list_new_faces])
+    list_new_faces = np.full((2 * len( list_single_intersecting_faces) + 3 * len(list_double_intersecting_faces), 3), 0)
 
-    calculate_double_intersecting_faces(list_double_intersecting_faces, list_new_vertices, list_new_faces, len(old_f), 0)
+    list_new_vertices = np.full((len( list_single_intersecting_faces) + 2 * len(list_double_intersecting_faces), 3), 0)
+    list_new_vertices = np.vstack([old_v, list_new_vertices])
+
+
+
+    calculate_double_intersecting_faces(list_double_intersecting_faces, list_new_vertices, list_new_faces, len(old_v), 0)
+
+    if len(list_single_intersecting_faces) != 0:
+        print(len(list_single_intersecting_faces))
 
     calculate_single_intersecting_faces(list_single_intersecting_faces,
                                         list_new_vertices, list_new_faces,
-                                        len(old_f)  + 2 * len(list_double_intersecting_faces) ,
+                                        len(old_v)  + 2 * len(list_double_intersecting_faces) ,
                                         3 * len(list_double_intersecting_faces))
 
-
-
-
+    list_new_vertices = np.round(list_new_vertices, 6)
     list_new_faces = np.vstack([list_unchanged_faces, list_new_faces])
     mesh_new = trimesh.Trimesh(vertices=list_new_vertices, faces=list_new_faces)
 
@@ -169,6 +172,7 @@ def calculate_double_intersecting_faces(intersecting_faces, vertices, faces, ver
 
 
 def calculate_single_intersecting_faces(intersecting_faces, vertices, faces, vertices_index, faces_index):
+
     for i, (indexV1, indexV2, indexV3) in enumerate(intersecting_faces):
 
         hit = False
@@ -197,7 +201,7 @@ def calculate_single_intersecting_faces(intersecting_faces, vertices, faces, ver
 
 
             faces[faces_index + 2 * i] = (i1, i12, i3)
-            faces[faces_index + 2 * i + 1] = (i1, i3, i12)
+            faces[faces_index + 2 * i + 1] = (i2, i3, i12)
             hit = True
 
         if not hit:

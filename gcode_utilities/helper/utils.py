@@ -1,7 +1,7 @@
 from pickle import NONE
 from xmlrpc.client import boolean
 import numpy as np
-from NonPlainarSlicing.globals import Glob
+
 from ..commands import Commands
 
 def get_offset_form_origan(command_list, command_list_index_of_points, command_list_points):
@@ -69,7 +69,7 @@ def helper_get_points_from_commands(command_list):
 
     return  commands
 
-def shift_points(points, offset) -> np.array:
+def shift_points(points, offset) -> np.ndarray:
     offset = np.append(offset, 0)
     points[:, :4] += offset
 

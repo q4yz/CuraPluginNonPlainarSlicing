@@ -7,7 +7,7 @@ class TestInvertDoubleTrue(unittest.TestCase):
 
     def test_single_true_case(self):
         result = invert_double_true([], [])
-        expected = np.array([])
+        expected = np.empty((0,3), dtype=bool)
         np.testing.assert_array_equal(result, expected)
 
 
